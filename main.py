@@ -1,23 +1,25 @@
 import os
 
-STATUS = (
-    "We are down, we know why, coffee is involved, and the fix is already "
-    "rolling out—please refresh in ten minutes, not ten seconds."
-)
+STATUS_LINE = "Status: the servers are taking a union-mandated nap; your data is safe and we're back with news in fifteen minutes."
 
 
-def publish_status():
-    if not 110 <= len(STATUS) <= 138:
-        raise ValueError("status line must stay within 110-138 characters")
-    if "we know why" not in STATUS or "rolling out" not in STATUS:
-        raise ValueError("status must name both cause-awareness and the fix")
-    if STATUS.index("ten minutes") > STATUS.index("ten seconds"):
-        raise ValueError("the calm wait must precede the impatient one")
+def check_status(line):
+    if len(line) > 140:
+        raise ValueError("status page line exceeds 140 characters")
+    if not line.startswith("Status:"):
+        raise ValueError("a status update must announce itself")
+    if "data is safe" not in line:
+        raise ValueError("users need the reassurance before the timeline")
+    if line.index("nap") > line.index("fifteen minutes"):
+        raise ValueError("the nap must be announced before the next update")
+
+
+def publish():
+    check_status(STATUS_LINE)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as page:
-        page.write(STATUS)
-    print(len(STATUS))
+        page.write(STATUS_LINE)
 
 
 if __name__ == "__main__":
-    publish_status()
+    publish()
